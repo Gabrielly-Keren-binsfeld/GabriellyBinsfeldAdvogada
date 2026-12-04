@@ -16,5 +16,6 @@ collections:
       - {label: "Título", name: "title", widget: "string"}
       - {label: "Data", name: "date", widget: "datetime"}
       - {label: "Categoria", name: "categoria", widget: "string"}
+      - {label: "Imagem de capa", name: "image", widget: "image", required: false}
       - {label: "Descrição", name: "description", widget: "text"}
       - {label: "Corpo do Artigo", name: "body", widget: "markdown"}
