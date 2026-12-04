@@ -1,8 +1,9 @@
 ---
 title: "Doença ou Acidente: Como funcionam os benefícios por incapacidade do
   INSS em 2026?"
-date: 2026-12-04T10:40:00.000-03:00
+date: 2026-12-04T11:06:00.000-03:00
 categoria: INSS
+image: /imagens/b5f47a3884d9b67840b3489940f7d518.png
 description: >-
   Se você foi acometido por uma doença ou sofreu um acidente que te impede de
   trabalhar, a Previdência Social oferece proteção financeira. Em 2026, as
