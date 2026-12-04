@@ -129,6 +129,35 @@
                     '<a href="artigos.html" class="inline-block mt-4 text-gold-600 font-semibold hover:underline">Voltar para os artigos</a>';
             }
 
+            function lerYaml(bloco) {
+                const meta = {};
+                const linhas = bloco.split('\n');
+                const tira = v => {
+                    v = v.trim();
+                    if (v.length > 1 && v[0] === '"' && v[v.length - 1] === '"') return v.slice(1, -1).replace(/\\"/g, '"');
+                    if (v.length > 1 && v[0] === "'" && v[v.length - 1] === "'") return v.slice(1, -1).replace(/''/g, "'");
+                    return v;
+                };
+                for (let i = 0; i < linhas.length; i++) {
+                    const m = linhas[i].match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+                    if (!m) continue;
+                    const k = m[1];
+                    let v = m[2];
+                    const resto = [];
+                    while (i + 1 < linhas.length && (/^\s/.test(linhas[i + 1]) || linhas[i + 1] === '')) resto.push(linhas[++i]);
+                    if (/^[>|][-+]?$/.test(v.trim())) {
+                        const dobrar = v.trim()[0] === '>';
+                        const partes = resto.map(l => l.trim());
+                        while (partes.length && partes[partes.length - 1] === '') partes.pop();
+                        v = dobrar ? partes.join('\n').replace(/([^\n])\n(?!\n)/g, '$1 ').replace(/\n\n/g, '\n') : partes.join('\n');
+                    } else {
+                        v = tira([v].concat(resto.map(l => l.trim())).filter(l => l !== '').join(' '));
+                    }
+                    meta[k] = v;
+                }
+                return meta;
+            }
+
             function separar(texto) {
                 texto = texto.replace(/\r/g, '');
                 const meta = {};
@@ -136,14 +165,7 @@
                 const m = texto.match(/^---\n([\s\S]*?)\n---\n?/);
                 if (m) {
                     corpo = texto.slice(m[0].length);
-                    m[1].split('\n').forEach(linha => {
-                        const i = linha.indexOf(':');
-                        if (i > 0) {
-                            const k = linha.slice(0, i).trim();
-                            const v = linha.slice(i + 1).trim().replace(/^["'](.*)["']$/, '$1');
-                            if (k) meta[k] = v;
-                        }
-                    });
+                    Object.assign(meta, lerYaml(m[1]));
                 }
                 return { meta, corpo };
             }

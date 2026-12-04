@@ -378,19 +378,38 @@
                 return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
             }
 
-            function lerFrontmatter(texto) {
+            function lerYaml(bloco) {
                 const meta = {};
-                const m = texto.replace(/\r/g, '').match(/^---\n([\s\S]*?)\n---/);
-                if (!m) return meta;
-                m[1].split('\n').forEach(linha => {
-                    const i = linha.indexOf(':');
-                    if (i > 0) {
-                        const k = linha.slice(0, i).trim();
-                        const v = linha.slice(i + 1).trim().replace(/^["'](.*)["']$/, '$1');
-                        if (k) meta[k] = v;
+                const linhas = bloco.split('\n');
+                const tira = v => {
+                    v = v.trim();
+                    if (v.length > 1 && v[0] === '"' && v[v.length - 1] === '"') return v.slice(1, -1).replace(/\\"/g, '"');
+                    if (v.length > 1 && v[0] === "'" && v[v.length - 1] === "'") return v.slice(1, -1).replace(/''/g, "'");
+                    return v;
+                };
+                for (let i = 0; i < linhas.length; i++) {
+                    const m = linhas[i].match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+                    if (!m) continue;
+                    const k = m[1];
+                    let v = m[2];
+                    const resto = [];
+                    while (i + 1 < linhas.length && (/^\s/.test(linhas[i + 1]) || linhas[i + 1] === '')) resto.push(linhas[++i]);
+                    if (/^[>|][-+]?$/.test(v.trim())) {
+                        const dobrar = v.trim()[0] === '>';
+                        const partes = resto.map(l => l.trim());
+                        while (partes.length && partes[partes.length - 1] === '') partes.pop();
+                        v = dobrar ? partes.join('\n').replace(/([^\n])\n(?!\n)/g, '$1 ').replace(/\n\n/g, '\n') : partes.join('\n');
+                    } else {
+                        v = tira([v].concat(resto.map(l => l.trim())).filter(l => l !== '').join(' '));
                     }
-                });
+                    meta[k] = v;
+                }
                 return meta;
+            }
+
+            function lerFrontmatter(texto) {
+                const m = texto.replace(/\r/g, '').match(/^---\n([\s\S]*?)\n---/);
+                return m ? lerYaml(m[1]) : {};
             }
 
             // Itens com categoria "Avaliação", "Avaliações" ou "Depoimento" são avaliações, não artigos
@@ -485,6 +504,21 @@
             }
 
             async function listarArquivos() {
+                // 1) Lista pronta gerada pela Netlify a cada publicação (não depende do GitHub)
+                try {
+                    const r = await fetch('artigos-index.json?v=' + Date.now(), { cache: 'no-store' });
+                    if (r.ok) {
+                        const lista = await r.json();
+                        if (Array.isArray(lista)) {
+                            return lista.map(p => ({
+                                name: p.split('/').pop(),
+                                path: p,
+                                download_url: p.split('/').map(encodeURIComponent).join('/')
+                            }));
+                        }
+                    }
+                } catch (e) { /* sem a lista pronta: consulta o GitHub */ }
+                // 2) Reserva: consulta o GitHub (usada no endereço github.io)
                 const todos = [];
                 for (const pasta of pastas) {
                     try {
