@@ -19,3 +19,19 @@ collections:
       - {label: "Imagem de capa", name: "image", widget: "image", required: false}
       - {label: "Descrição", name: "description", widget: "text"}
       - {label: "Corpo do Artigo", name: "body", widget: "markdown"}
+
+  - name: "artigos_antigos"
+    label: "Artigos e Avaliações (antigos)"
+    folder: "_artigos"
+    create: true
+    extension: "md"
+    slug: "{{slug}}"
+    media_folder: "/images/uploads"
+    public_folder: "/images/uploads"
+    fields:
+      - {label: "Título", name: "title", widget: "string"}
+      - {label: "Categoria", name: "category", widget: "string"}
+      - {label: "Data", name: "date", widget: "datetime"}
+      - {label: "Imagem", name: "image", widget: "image", required: false}
+      - {label: "Resumo", name: "summary", widget: "text"}
+      - {label: "Corpo", name: "body", widget: "markdown", required: false}
