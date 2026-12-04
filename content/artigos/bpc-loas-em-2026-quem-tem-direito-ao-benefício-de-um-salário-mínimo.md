@@ -1,7 +1,8 @@
 ---
 title: "BPC/LOAS em 2026: Quem tem direito ao benefício de um salário mínimo?"
-date: 2026-11-23T17:20:00.000-03:00
+date: 2026-12-04T10:50:00.000-03:00
 categoria: Inss
+image: /imagens/img-bcp-loas-scaled.webp
 description: >-
   Você sabia que existe um benefício pago pelo Governo Federal, no valor de um
   salário mínimo mensal, destinado a pessoas que nunca contribuíram para o INSS?
