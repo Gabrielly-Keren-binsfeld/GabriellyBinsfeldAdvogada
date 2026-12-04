@@ -163,7 +163,12 @@
 
                 try {
                     const url = `https://raw.githubusercontent.com/${repoOwner}/${repoName}/main/${caminho.split('/').map(encodeURIComponent).join('/')}`;
-                    const res = await fetch(url, { cache: 'no-store' });
+                    let res = await fetch(url, { cache: 'no-store' });
+                    if (!res.ok && caminho.startsWith('_artigos/')) {
+                        const novo = 'content/artigos/' + caminho.slice('_artigos/'.length);
+                        const res2 = await fetch(`https://raw.githubusercontent.com/${repoOwner}/${repoName}/main/${novo.split('/').map(encodeURIComponent).join('/')}`, { cache: 'no-store' });
+                        if (res2.ok) res = res2;
+                    }
                     if (!res.ok) return erro('Não foi possível carregar este artigo. Ele pode ter sido removido.');
 
                     const { meta, corpo } = separar(await res.text());
