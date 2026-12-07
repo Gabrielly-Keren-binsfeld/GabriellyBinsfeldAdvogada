@@ -1,9 +1,9 @@
 ---
 title: "Planejamento Previdenciário: Por que você não deve pedir sua
   aposentadoria sem ele?"
-date: 2026-12-07T11:32:00.000-03:00
+date: 2026-12-07T11:34:00.000-03:00
 categoria: INSS
-image: /imagens/preview.webp
+image: /imagens/capa_planejamento_previdenciario.jpg
 description: >-
   Muitos brasileiros acreditam que, ao atingir a idade ou o tempo de
   contribuição, basta entrar no aplicativo "Meu INSS", clicar em um botão e
